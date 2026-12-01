@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prio Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--p:#4F46E5;--pl:#EEF2FF;--u:#DC2626;--ul:#FEE2E2;--i:#D97706;--il:#FEF3C7;--o:#059669;--ol:#D1FAE5;--t:#0F172A;--m:#64748B;--bg:#F8FAFC;--line:#E2E8F0}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Inter,system-ui,sans-serif;color:var(--t);background:#E9EBF5;display:flex;align-items:center;justify-content:center;gap:40px;min-height:100vh;padding:24px}
+.side{max-width:300px;font-size:14px;line-height:1.5;color:#334155}
+.side h1{font-size:22px;margin-bottom:8px;color:var(--t)}
+.side .task{background:#fff;border-radius:14px;padding:14px 16px;margin:14px 0;border:1px solid var(--line)}
+.side .task b{display:block;color:var(--p);font-size:12px;letter-spacing:1px;margin-bottom:4px}
+.side a.fb{display:inline-block;margin-top:6px;background:var(--p);color:#fff;text-decoration:none;font-weight:600;padding:10px 16px;border-radius:12px}
+.side .reset{display:block;margin-top:12px;color:var(--m);font-size:13px;background:none;border:none;cursor:pointer;text-decoration:underline;font-family:inherit}
+.phone{width:390px;height:800px;background:#111;border-radius:52px;padding:11px;box-shadow:0 30px 60px rgba(15,23,42,.25);flex-shrink:0}
+.screen{position:relative;width:100%;height:100%;border-radius:42px;background:var(--bg);overflow:hidden}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:104px;height:28px;background:#111;border-radius:16px;z-index:30}
+.status{display:flex;justify-content:space-between;font-size:13px;font-weight:600;padding:16px 28px 0;height:46px}
+.view{position:absolute;top:46px;left:0;right:0;bottom:78px;overflow-y:auto;padding:6px 20px 20px;display:none}
+.view.on{display:block}
+.view.full{bottom:0}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--p);margin-bottom:6px}
+.lg{width:26px;height:26px;border-radius:8px;background:var(--p);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
+.sub{font-size:13px;color:var(--m);margin:4px 0 14px}
+.sec{font-size:11.5px;font-weight:700;color:var(--m);letter-spacing:1px;margin:14px 0 8px}
+.card{background:#fff;border-radius:16px;padding:13px 14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(15,23,42,.08);border:1px solid var(--line);cursor:pointer;transition:transform .1s}
+.card:active{transform:scale(.98)}
+.bu{border-left:4px solid var(--u)}.bi{border-left:4px solid var(--i)}.bo{border-left:4px solid var(--o)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;letter-spacing:.3px}
+.pu{background:var(--ul);color:var(--u)}.pi{background:var(--il);color:var(--i)}.po{background:var(--ol);color:var(--o)}
+.ct{font-weight:600;font-size:15px;margin:6px 0 3px}.cm{font-size:12.5px;color:var(--m);line-height:1.4}
+.num{float:right;font-size:22px;font-weight:700;color:#CBD5E1}
+.btn{display:block;width:100%;background:var(--p);color:#fff;border:none;border-radius:14px;padding:14px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.btn2{display:block;width:100%;background:#fff;color:var(--p);border:1.5px solid var(--p);border-radius:14px;padding:12px;font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.chip{display:inline-block;padding:8px 13px;border-radius:20px;font-size:13px;font-weight:500;margin:0 6px 8px 0;border:1.5px solid var(--line);background:#fff;cursor:pointer;user-select:none}
+.chip.on{background:var(--pl);border-color:var(--p);color:var(--p)}
+.conn{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:500;padding:8px 0}
+.conn button{border:1.5px solid var(--p);background:#fff;color:var(--p);border-radius:10px;padding:5px 12px;font-weight:600;font-size:12.5px;cursor:pointer;font-family:inherit}
+.conn .ok{color:var(--o);font-size:12.5px;font-weight:600}
+.priv{background:var(--ol);color:#065F46;border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.4;margin:12px 0 16px}
+.why{font-size:13px;color:var(--p);font-weight:600;margin:2px 0 12px;cursor:pointer}
+.days{display:flex;justify-content:space-between;background:#fff;border-radius:14px;padding:10px 12px;border:1px solid var(--line);margin-bottom:12px}
+.day{text-align:center;font-size:12px;color:var(--m)}.dot{width:8px;height:8px;border-radius:50%;margin:5px auto 0;background:#E2E8F0}
+.hid{background:#fff;border:1.5px dashed #CBD5E1;border-radius:14px;padding:12px;font-size:13px;color:var(--m);cursor:pointer}
+.hrow{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px dashed #CBD5E1;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:13px}
+.star{border:none;background:var(--pl);color:var(--p);font-weight:700;border-radius:10px;padding:5px 10px;cursor:pointer;font-family:inherit;font-size:12px}
+.nav{position:absolute;bottom:0;left:0;right:0;height:78px;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding-top:10px;font-size:11.5px;color:var(--m);font-weight:500;z-index:5}
+.nav div{text-align:center;cursor:pointer;width:70px}
+.nav .a{color:var(--p);font-weight:700}
+.ic{display:block;font-size:19px;margin-bottom:2px}
+.back{font-size:14px;color:var(--p);font-weight:600;cursor:pointer;margin-bottom:10px;display:inline-block}
+.detail p{font-size:14px;line-height:1.55;color:#334155;margin-bottom:12px}
+.sum{background:var(--pl);border-radius:12px;padding:12px;font-size:13.5px;line-height:1.45;margin:12px 0}
+.orig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13px;line-height:1.5;color:#334155}
+.toast{position:absolute;left:12px;right:12px;top:-120px;background:rgba(255,255,255,.97);border-radius:18px;padding:12px 14px;box-shadow:0 10px 30px rgba(15,23,42,.25);z-index:40;transition:top .4s;cursor:pointer;border:1px solid var(--line)}
+.toast.show{top:48px}
+.nh{display:flex;justify-content:space-between;font-size:11.5px;color:var(--m);margin-bottom:4px}
+.nt{font-weight:700;font-size:14px}.nb{font-size:12.5px;color:#334155;margin-top:2px}
+.modal{position:absolute;inset:0;background:rgba(15,23,42,.4);display:none;align-items:flex-end;z-index:35}
+.modal.on{display:flex}
+.sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 22px 34px}
+.sheet h3{font-size:18px;margin-bottom:10px}
+.sheet li{font-size:14px;line-height:1.5;margin:0 0 8px 18px;color:#334155}
+.cal{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;padding:12px 14px}
+.cal b{font-size:13px;color:var(--m)}
+.empty{font-size:13px;color:#94A3B8;margin-top:4px}
+.done{text-align:center;padding-top:120px}
+.done .big{font-size:56px}
+@media (max-width:820px){body{flex-direction:column;gap:18px;padding:12px}.side{max-width:390px;text-align:left}}
+@media (max-width:440px){body{padding:0;background:var(--bg)}.side{display:none}.phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}.screen{border-radius:0}.island{display:none}}
+</style>
+</head>
+<body>
+<div class="side">
+  <h1>Prio prototype</h1>
+  <p>A clickable prototype by Group CIO (Design Thinking and Innovation). Use it like a real app: tap, explore and try to solve the task.</p>
+  <div class="task"><b>YOUR TASK</b>Find out when your Marketing essay is due and what you need to hand in.</div>
+  <p>When you are done, please tell us what you think:</p>
+  <a class="fb" href="https://docs.google.com/forms/d/e/1FAIpQLScINql6GoSpyn91vsuH-SAOOccu5uWuzDSrPXWT4bqo_QFKwQ/viewform" target="_blank" rel="noopener">Give feedback</a>
+  <button class="reset" onclick="resetAll()">Restart prototype</button>
+</div>
+
+<div class="phone"><div class="screen" id="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>▮▮▮ 100%</span></div>
+
+  <div class="toast" id="toast" onclick="hideToast();openDetail('cancel')">
+    <div class="nh"><span>PRIO · URGENT</span><span>now</span></div>
+    <div class="nt">🔴 Class cancelled today</div>
+    <div class="nb">Prof. Lee: today's 2 pm Finance class is cancelled.</div>
+  </div>
+
+  <!-- SETUP -->
+  <div class="view full on" id="v-setup">
+    <div class="logo"><div class="lg">P</div>Prio</div>
+    <h2>Let's set you up</h2>
+    <div class="sub">Two quick steps, then Prio sorts your messages.</div>
+    <div class="sec">1 · CONNECT YOUR ACCOUNTS</div>
+    <div class="card" style="cursor:default">
+      <div class="conn"><span>Canvas</span><span id="c-canvas"><button onclick="connect('canvas')">Connect</button></span></div>
+      <div class="conn"><span>Outlook</span><span id="c-outlook"><button onclick="connect('outlook')">Connect</button></span></div>
+    </div>
+    <div class="sec">2 · WHAT ARE YOU INTERESTED IN?</div>
+    <div id="chips">
+      <span class="chip on" data-i="courses">My courses</span><span class="chip" data-i="career">Career events</span><span class="chip" data-i="sports">Sports &amp; clubs</span><span class="chip" data-i="parties">Parties</span><span class="chip" data-i="gov">Student government</span><span class="chip" data-i="intl">International office</span><span class="chip" data-i="housing">Housing</span>
+    </div>
+    <div class="priv">🔒 Read-only access. Prio never stores or shares your messages. Disconnect anytime.</div>
+    <button class="btn" id="startBtn" onclick="start()">Start sorting</button>
+    <div class="empty" id="startHint" style="text-align:center;margin-top:8px"></div>
+  </div>
+
+  <!-- HOME -->
+  <div class="view" id="v-home">
+    <div class="logo"><div class="lg">P</div>Prio</div>
+    <h2>Your Top 3 this week</h2>
+    <div class="sub" id="homeSub">Picked from your messages · Dec 7 – 13</div>
+    <div id="top3"></div>
+    <div class="why" onclick="openModal('m-why')">ⓘ Why these 3?</div>
+    <div class="days"><div class="day">Mon<div class="dot"></div></div><div class="day">Tue<div class="dot"></div></div><div class="day">Wed<div class="dot" id="dotWed"></div></div><div class="day">Thu<div class="dot" style="background:var(--u)"></div></div><div class="day">Fri<div class="dot"></div></div></div>
+    <button class="btn2" onclick="go('all')">See all sorted messages</button>
+  </div>
+
+  <!-- ALL -->
+  <div class="view" id="v-all">
+    <h2>All messages</h2>
+    <div class="sub">Sorted by importance · tap to open</div>
+    <div id="allList"></div>
+    <div class="hid" onclick="toggleHidden()" id="hidBox">👁 <span id="hidCount"></span> hidden messages · tap to show</div>
+    <div id="hiddenList" style="display:none"></div>
+  </div>
+
+  <!-- CALENDAR -->
+  <div class="view" id="v-cal">
+    <h2>This week</h2>
+    <div class="sub">Deadlines and events from all channels</div>
+    <div id="calList"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="view" id="v-set">
+    <h2>Settings</h2>
+    <div class="sub">Change what Prio shows you</div>
+    <div class="sec">CONNECTED</div>
+    <div class="card" style="cursor:default"><div class="conn"><span>Canvas</span><span class="ok">✓ Connected</span></div><div class="conn"><span>Outlook</span><span class="ok">✓ Connected</span></div></div>
+    <div class="sec">NOTIFICATIONS</div>
+    <div class="card" style="cursor:default;font-size:13.5px;line-height:1.5">Urgent messages: <b>instantly</b><br>Top 3 summary: <b>Mondays, 8 am</b><br>Deadline reminders: <b>1 day before</b></div>
+    <div class="priv">🔒 Prio only reads your messages to sort them. Nothing is stored or shared.</div>
+    <button class="btn2" onclick="resetAll()">Restart setup</button>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="view" id="v-detail"><div class="detail" id="detail"></div></div>
+
+  <div class="nav" id="nav" style="display:none">
+    <div data-v="home" onclick="go('home')"><span class="ic">★</span>Top 3</div>
+    <div data-v="all" onclick="go('all')"><span class="ic">☰</span>All</div>
+    <div data-v="cal" onclick="go('cal')"><span class="ic">▦</span>Calendar</div>
+    <div data-v="set" onclick="go('set')"><span class="ic">⚙</span>Settings</div>
+  </div>
+
+  <div class="modal" id="m-why" onclick="closeModal(event,'m-why')"><div class="sheet">
+    <h3>Why these 3?</h3>
+    <ul>
+      <li><b>Essay due Thu:</b> a graded deadline in one of your courses, due in 3 days.</li>
+      <li><b>Exam room changed:</b> a change to an exam you are registered for.</li>
+      <li id="whyThird"><b>Career fair Wed:</b> matches your interest "Career events".</li>
+    </ul>
+    <p style="font-size:13px;color:var(--m);margin-top:6px">Deadlines and changes in your courses always come first. Wrong choice? Open "All" and move a message up with ☆.</p>
+    <button class="btn" style="margin-top:14px" onclick="closeModal(null,'m-why')">Got it</button>
+  </div></div>
+</div></div>
+
+<script>
+const MSG = {
+  essay:{t:'Marketing essay due Thu',src:'Canvas · Prof. Smith',lvl:'u',when:'Due Thursday, Dec 10, 11:59 pm',sum:'1,500 words on a brand of your choice. Upload as a PDF on Canvas by Thursday 11:59 pm.',orig:'Dear students, please remember that your Marketing essay (1,500 words, brand analysis of your choice) is due on Thursday, December 10 at 11:59 pm. Submit it as a PDF via the Canvas assignment page. Late submissions lose 10% per day. Best, Prof. Smith',day:'Thu'},
+  exam:{t:'Finance exam room changed',src:'Outlook · Exam Office',lvl:'i',when:'Exam: Saturday, Dec 12, 10 am',sum:'Your Finance exam on Dec 12 moves from Room 2.05 to Room 4.12. Time stays the same.',orig:'Dear student, due to construction work, the Finance final exam on Saturday, December 12 at 10:00 am will take place in Room 4.12 instead of Room 2.05. Please bring your student ID. Exam Office',day:'Sat'},
+  housing:{t:'Housing form deadline',src:'Outlook · Residence Life',lvl:'i',interest:'housing',when:'Due Tuesday, Dec 15',sum:'Fill out the spring housing form by Dec 15 to keep your room.',orig:'Hello residents, the spring semester housing form is now open. Please complete it by Tuesday, December 15 if you want to keep your current room. Residence Life',day:null},
+  career:{t:'Career fair on Wednesday',src:'Outlook · Career Center',lvl:'o',interest:'career',when:'Wednesday, Dec 9, 12 – 4 pm',sum:'Over 40 employers in the main hall. Bring your CV.',orig:'Join us for the winter career fair on Wednesday, December 9 from 12 to 4 pm in the main hall. Over 40 employers will be there. Bring printed copies of your CV! Career Center',day:'Wed'},
+  soccer:{t:'Soccer club practice moved',src:'Outlook · Soccer Club',lvl:'o',interest:'sports',when:'Tuesday, 6 pm',sum:'Practice moves to 6 pm this week because of the field schedule.',orig:'Hi team, this Tuesday practice starts at 6 pm instead of 5 pm. See you there!',day:'Tue'},
+  intl:{t:'Visa document check',src:'Outlook · International Office',lvl:'i',interest:'intl',when:'Before Dec 18',sum:'International students should check their travel documents before the winter break.',orig:'Dear international students, before you travel over the winter break, please make sure your travel documents are signed. Drop by the International Office before December 18. International Office',day:null},
+  cancel:{t:'Class cancelled today',src:'Canvas · Prof. Lee',lvl:'u',when:'Today, 2 pm',sum:"Today's 2 pm Finance class is cancelled. No make-up session.",orig:"Dear class, unfortunately I have to cancel today's Finance class at 2 pm. There will be no make-up session. Please continue with chapter 7. Prof. Lee",day:null}
+};
+const HIDDEN = [['party','Friday night party at the Student Center','Student Life'],['gov','Student government elections newsletter','Student Government'],['survey','Library satisfaction survey','Library'],['parking','Parking permit reminder','Campus Services'],['news','Weekly campus newsletter','Communications']];
+let interests = new Set(['courses']);
+let connected = {canvas:false,outlook:false};
+let promoted = new Set();
+let toastShown = false, cancelArrived = false;
+const lvlName={u:'URGENT',i:'IMPORTANT',o:'OPTIONAL'};
+const lvlCls={u:['pu','bu'],i:['pi','bi'],o:['po','bo']};
+
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+  const i=c.dataset.i; if(i==='courses')return;
+  c.classList.toggle('on'); c.classList.contains('on')?interests.add(i):interests.delete(i);
+});
+function connect(k){connected[k]=true;document.getElementById('c-'+k).innerHTML='<span class="ok">✓ Connected</span>';}
+function start(){
+  if(!connected.canvas||!connected.outlook){document.getElementById('startHint').textContent='Please connect Canvas and Outlook first.';return;}
+  document.getElementById('nav').style.display='flex';
+  go('home');
+  if(!toastShown){toastShown=true;setTimeout(()=>{cancelArrived=true;renderAll();showToast();},6000);}
+}
+function visibleMsgs(){
+  return Object.keys(MSG).filter(k=>{const m=MSG[k];if(k==='cancel')return cancelArrived;return !m.interest||interests.has(m.interest)||promoted.has(k);});
+}
+function hiddenItems(){
+  const extra=Object.keys(MSG).filter(k=>MSG[k].interest&&!interests.has(MSG[k].interest)&&!promoted.has(k)).map(k=>[k,MSG[k].t,MSG[k].src.split('· ')[1]]);
+  return extra.concat(HIDDEN.filter(h=>!promoted.has(h[0])));
+}
+function card(k,n){
+  const m=MSG[k];const [p,b]=lvlCls[m.lvl];
+  const label=(m.lvl==='o'&&m.interest)?'FOR YOU':lvlName[m.lvl];
+  return `<div class="card ${b}" onclick="openDetail('${k}')">${n?`<span class="num">${n}</span>`:''}<span class="pill ${p}">${label}</span><div class="ct">${m.t}</div><div class="cm">${m.src}</div></div>`;
+}
+function renderHome(){
+  const order=['essay','exam'];
+  const third = interests.has('career')||promoted.has('career') ? 'career' : (visibleMsgs().find(k=>!['essay','exam','cancel'].includes(k))||'housing');
+  order.push(third);
+  document.getElementById('top3').innerHTML=order.map((k,i)=>card(k,i+1)).join('');
+  document.getElementById('whyThird').innerHTML = third==='career' ? '<b>Career fair Wed:</b> matches your interest "Career events".' : `<b>${MSG[third].t}:</b> ${MSG[third].interest?'matches one of your interests.':'an important deadline for you.'}`;
+  const total = visibleMsgs().length + hiddenItems().length + 30;
+  document.getElementById('homeSub').textContent=`Picked from ${total} messages · Dec 7 – 13`;
+  document.getElementById('dotWed').style.background = third==='career' ? 'var(--o)' : '#E2E8F0';
+}
+function renderAll(){
+  const vis=visibleMsgs();
+  let h='';
+  for(const l of ['u','i','o']){const ks=vis.filter(k=>MSG[k].lvl===l);if(!ks.length)continue;
+    h+=`<div class="sec">${lvlName[l]}</div>`+ks.map(k=>{const m=MSG[k];const [p,b]=lvlCls[l];return `<div class="card ${b}" onclick="openDetail('${k}')"><div class="ct" style="margin-top:0">${m.t}</div><div class="cm">✦ ${m.sum}</div></div>`;}).join('');}
+  document.getElementById('allList').innerHTML=h;
+  const hid=hiddenItems();
+  document.getElementById('hidCount').textContent=hid.length;
+  document.getElementById('hiddenList').innerHTML=hid.map(x=>`<div class="hrow"><span>${x[1]}<br><span style="color:#94A3B8;font-size:12px">${x[2]}</span></span><button class="star" onclick="promote('${x[0]}')">☆ Important</button></div>`).join('')+'<div class="empty" style="margin-top:10px">Hidden because they do not match your interests. Tap ☆ to move a message up. Prio learns from it.</div>';
+  renderHome();renderCal();
+}
+function toggleHidden(){const e=document.getElementById('hiddenList');e.style.display=e.style.display==='none'?'block':'none';}
+function promote(k){
+  promoted.add(k);
+  if(!MSG[k]){const h=HIDDEN.find(x=>x[0]===k);MSG[k]={t:h[1],src:'Outlook · '+h[2],lvl:'o',when:'This week',sum:'You marked this message as important.',orig:'(Original message)',day:null};}
+  renderAll();document.getElementById('hiddenList').style.display='block';
+}
+function renderCal(){
+  const days=[['Mon',[]],['Tue',[]],['Wed',[]],['Thu',[]],['Fri',[]],['Sat',[]]];
+  visibleMsgs().forEach(k=>{const d=MSG[k].day;const e=days.find(x=>x[0]===d);if(e)e[1].push(k);});
+  document.getElementById('calList').innerHTML=days.map(([d,ks])=>`<div class="cal"><b>${d}</b>${ks.length?ks.map(k=>`<div class="ct" style="cursor:pointer;font-size:14px" onclick="openDetail('${k}')">${k==='essay'?'🔴 ':''}${MSG[k].t}</div><div class="cm">${MSG[k].when}</div>`).join(''):'<div class="empty">Nothing important</div>'}</div>`).join('');
+}
+let lastView='home';
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  document.querySelectorAll('.nav div').forEach(e=>e.classList.toggle('a',e.dataset.v===v));
+  if(v!=='detail'&&v!=='setup')lastView=v;
+  renderAll();
+}
+function openDetail(k){
+  const m=MSG[k];const [p]=lvlCls[m.lvl];
+  document.getElementById('detail').innerHTML=`<span class="back" onclick="go(lastView)">‹ Back</span><br><span class="pill ${p}">${lvlName[m.lvl]}</span><h2 style="margin-top:8px">${m.t}</h2><div class="sub">${m.src}</div><div class="card" style="cursor:default"><b style="font-size:13px;color:var(--m)">WHEN</b><div class="ct" style="margin-top:2px">${m.when}</div></div><div class="sum">✦ <b>Summary:</b> ${m.sum}</div><div class="sec">ORIGINAL MESSAGE</div><div class="orig">${m.orig}</div>`;
+  document.getElementById('v-detail').classList.add('on');
+  document.querySelectorAll('.view').forEach(e=>{if(e.id!=='v-detail')e.classList.remove('on')});
+}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(hideToast,7000);}
+function hideToast(){document.getElementById('toast').classList.remove('show');}
+function openModal(id){document.getElementById(id).classList.add('on');}
+function closeModal(e,id){if(e&&e.target.id!==id)return;document.getElementById(id).classList.remove('on');}
+function resetAll(){location.reload();}
+renderAll();
+</script>
+</body>
+</html>
