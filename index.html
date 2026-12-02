@@ -71,6 +71,13 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
 .cal b{font-size:13px;color:var(--m)}
 .empty{font-size:13px;color:#94A3B8;margin-top:4px}
 .done{text-align:center;padding-top:120px}
+.reason{font-size:12px;color:var(--p);margin-top:5px;font-weight:500}
+.filt{margin:0 0 4px}.filt .chip{padding:6px 12px;font-size:12.5px}
+.acts{display:flex;gap:8px;margin:12px 0}.acts button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 6px;font-weight:600;font-size:13px;cursor:pointer;font-family:inherit;color:var(--t)}
+.acts button.pr{background:var(--p);border-color:var(--p);color:#fff}
+.snack{position:absolute;left:16px;right:16px;bottom:96px;background:#1E1B4B;color:#fff;border-radius:12px;padding:11px 14px;font-size:13px;z-index:45;opacity:0;transition:opacity .3s;pointer-events:none}
+.snack.show{opacity:1}
+.ver{display:inline-block;background:var(--pl);color:var(--p);font-weight:700;font-size:12px;border-radius:20px;padding:3px 10px;margin-bottom:8px}
 .done .big{font-size:56px}
 @media (max-width:820px){body{flex-direction:column;gap:18px;padding:12px}.side{max-width:390px;text-align:left}}
 @media (max-width:440px){body{padding:0;background:var(--bg)}.side{display:none}.phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}.screen{border-radius:0}.island{display:none}}
@@ -78,6 +85,7 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
 </head>
 <body>
 <div class="side">
+  <span class="ver">Version 2 · updated after user testing</span>
   <h1>Prio prototype</h1>
   <p>A clickable prototype by Group CIO (Design Thinking and Innovation). Use it like a real app: tap, explore and try to solve the task.</p>
   <div class="task"><b>YOUR TASK</b>Find out when your Marketing essay is due and what you need to hand in.</div>
@@ -90,6 +98,7 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
   <div class="island"></div>
   <div class="status"><span>9:41</span><span>▮▮▮ 100%</span></div>
 
+  <div class="snack" id="snack"></div>
   <div class="toast" id="toast" onclick="hideToast();openDetail('cancel')">
     <div class="nh"><span>PRIO · URGENT</span><span>now</span></div>
     <div class="nt">🔴 Class cancelled today</div>
@@ -130,8 +139,9 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
   <div class="view" id="v-all">
     <h2>All messages</h2>
     <div class="sub">Sorted by importance · tap to open</div>
+    <div class="filt" id="filt"><span class="chip on" data-f="all">All</span><span class="chip" data-f="u">Urgent</span><span class="chip" data-f="i">Important</span><span class="chip" data-f="o">Optional</span></div>
     <div id="allList"></div>
-    <div class="hid" onclick="toggleHidden()" id="hidBox">👁 <span id="hidCount"></span> hidden messages · tap to show</div>
+    <div class="hid" onclick="toggleHidden()" id="hidBox"><span id="hidCount"></span> messages hidden (not your interests) · show</div>
     <div id="hiddenList" style="display:none"></div>
   </div>
 
@@ -149,7 +159,9 @@ h2{font-size:24px;font-weight:700;letter-spacing:-.4px}
     <div class="sec">CONNECTED</div>
     <div class="card" style="cursor:default"><div class="conn"><span>Canvas</span><span class="ok">✓ Connected</span></div><div class="conn"><span>Outlook</span><span class="ok">✓ Connected</span></div></div>
     <div class="sec">NOTIFICATIONS</div>
-    <div class="card" style="cursor:default;font-size:13.5px;line-height:1.5">Urgent messages: <b>instantly</b><br>Top 3 summary: <b>Mondays, 8 am</b><br>Deadline reminders: <b>1 day before</b></div>
+    <div class="card" style="cursor:default;font-size:13.5px;line-height:1.5">Urgent messages: <b>instantly</b><br>Top 3 summary: <b>Mondays, 8 am</b></div>
+    <div class="sec">REMIND ME ABOUT IMPORTANT DEADLINES</div>
+    <div id="remChips"><span class="chip" data-r="1 day">1 day before</span><span class="chip on" data-r="2 days">2 days before</span><span class="chip" data-r="1 week">1 week before</span></div>
     <div class="priv">🔒 Prio only reads your messages to sort them. Nothing is stored or shared.</div>
     <button class="btn2" onclick="resetAll()">Restart setup</button>
   </div>
@@ -186,6 +198,8 @@ const MSG = {
   intl:{t:'Visa document check',src:'Outlook · International Office',lvl:'i',interest:'intl',when:'Before Dec 18',sum:'International students should check their travel documents before the winter break.',orig:'Dear international students, before you travel over the winter break, please make sure your travel documents are signed. Drop by the International Office before December 18. International Office',day:null},
   cancel:{t:'Class cancelled today',src:'Canvas · Prof. Lee',lvl:'u',when:'Today, 2 pm',sum:"Today's 2 pm Finance class is cancelled. No make-up session.",orig:"Dear class, unfortunately I have to cancel today's Finance class at 2 pm. There will be no make-up session. Please continue with chapter 7. Prof. Lee",day:null}
 };
+const WHY = {essay:'Why: graded deadline in one of your courses, due in 3 days',exam:'Why: change to an exam you are registered for',career:'Why: matches your interest "Career events"',housing:'Why: deadline to keep your room',soccer:'Why: matches your interest "Sports & clubs"',intl:'Why: matches your interest "International office"'};
+let filter='all', remind='2 days';
 const HIDDEN = [['party','Friday night party at the Student Center','Student Life'],['gov','Student government elections newsletter','Student Government'],['survey','Library satisfaction survey','Library'],['parking','Parking permit reminder','Campus Services'],['news','Weekly campus newsletter','Communications']];
 let interests = new Set(['courses']);
 let connected = {canvas:false,outlook:false};
@@ -213,9 +227,9 @@ function hiddenItems(){
   return extra.concat(HIDDEN.filter(h=>!promoted.has(h[0])));
 }
 function card(k,n){
-  const m=MSG[k];const [p,b]=lvlCls[m.lvl];
+  const m=MSG[k];const [p,b]=lvlCls[m.lvl];const why=n&&WHY[k]?`<div class="reason">${WHY[k]}</div>`:'';
   const label=(m.lvl==='o'&&m.interest)?'FOR YOU':lvlName[m.lvl];
-  return `<div class="card ${b}" onclick="openDetail('${k}')">${n?`<span class="num">${n}</span>`:''}<span class="pill ${p}">${label}</span><div class="ct">${m.t}</div><div class="cm">${m.src}</div></div>`;
+  return `<div class="card ${b}" onclick="openDetail('${k}')">${n?`<span class="num">${n}</span>`:''}<span class="pill ${p}">${label}</span><div class="ct">${m.t}</div><div class="cm">${m.src}</div>${why}</div>`;
 }
 function renderHome(){
   const order=['essay','exam'];
@@ -230,9 +244,10 @@ function renderHome(){
 function renderAll(){
   const vis=visibleMsgs();
   let h='';
-  for(const l of ['u','i','o']){const ks=vis.filter(k=>MSG[k].lvl===l);if(!ks.length)continue;
+  for(const l of ['u','i','o']){if(filter!=='all'&&filter!==l)continue;const ks=vis.filter(k=>MSG[k].lvl===l);if(!ks.length)continue;
     h+=`<div class="sec">${lvlName[l]}</div>`+ks.map(k=>{const m=MSG[k];const [p,b]=lvlCls[l];return `<div class="card ${b}" onclick="openDetail('${k}')"><div class="ct" style="margin-top:0">${m.t}</div><div class="cm">✦ ${m.sum}</div></div>`;}).join('');}
-  document.getElementById('allList').innerHTML=h;
+  document.getElementById('allList').innerHTML=h||'<div class="empty">No messages in this category.</div>';
+  document.getElementById('hidBox').style.display=filter==='all'?'block':'none';if(filter!=='all')document.getElementById('hiddenList').style.display='none';
   const hid=hiddenItems();
   document.getElementById('hidCount').textContent=hid.length;
   document.getElementById('hiddenList').innerHTML=hid.map(x=>`<div class="hrow"><span>${x[1]}<br><span style="color:#94A3B8;font-size:12px">${x[2]}</span></span><button class="star" onclick="promote('${x[0]}')">☆ Important</button></div>`).join('')+'<div class="empty" style="margin-top:10px">Hidden because they do not match your interests. Tap ☆ to move a message up. Prio learns from it.</div>';
@@ -259,7 +274,7 @@ function go(v){
 }
 function openDetail(k){
   const m=MSG[k];const [p]=lvlCls[m.lvl];
-  document.getElementById('detail').innerHTML=`<span class="back" onclick="go(lastView)">‹ Back</span><br><span class="pill ${p}">${lvlName[m.lvl]}</span><h2 style="margin-top:8px">${m.t}</h2><div class="sub">${m.src}</div><div class="card" style="cursor:default"><b style="font-size:13px;color:var(--m)">WHEN</b><div class="ct" style="margin-top:2px">${m.when}</div></div><div class="sum">✦ <b>Summary:</b> ${m.sum}</div><div class="sec">ORIGINAL MESSAGE</div><div class="orig">${m.orig}</div>`;
+  document.getElementById('detail').innerHTML=`<span class="back" onclick="go(lastView)">‹ Back</span><br><span class="pill ${p}">${lvlName[m.lvl]}</span><h2 style="margin-top:8px">${m.t}</h2><div class="sub">${m.src}</div><div class="card" style="cursor:default"><b style="font-size:13px;color:var(--m)">WHEN</b><div class="ct" style="margin-top:2px">${m.when}</div></div><div class="sum">✦ <b>Summary:</b> ${m.sum}</div><div class="acts"><button onclick="snack('In the real app, this opens the original message in ${m.src.split(' ·')[0]}.')">Open in ${m.src.split(' ·')[0]}</button>${m.lvl!=='o'?`<button class="pr" onclick="snack('Reminder set: ${remind} before the deadline. Change this in Settings.')">🔔 Remind me</button>`:''}</div><div class="sec">ORIGINAL MESSAGE</div><div class="orig">${m.orig}</div>`;
   document.getElementById('v-detail').classList.add('on');
   document.querySelectorAll('.view').forEach(e=>{if(e.id!=='v-detail')e.classList.remove('on')});
 }
@@ -268,6 +283,9 @@ function hideToast(){document.getElementById('toast').classList.remove('show');}
 function openModal(id){document.getElementById(id).classList.add('on');}
 function closeModal(e,id){if(e&&e.target.id!==id)return;document.getElementById(id).classList.remove('on');}
 function resetAll(){location.reload();}
+let snackT;function snack(t){const e=document.getElementById('snack');e.textContent=t;e.classList.add('show');clearTimeout(snackT);snackT=setTimeout(()=>e.classList.remove('show'),2600);}
+document.querySelectorAll('#filt .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#filt .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');filter=c.dataset.f;renderAll();});
+document.querySelectorAll('#remChips .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#remChips .chip').forEach(x=>x.classList.remove('on'));c.classList.add('on');remind=c.dataset.r;snack('Reminders will come '+remind+' before important deadlines.');});
 renderAll();
 </script>
 </body>
